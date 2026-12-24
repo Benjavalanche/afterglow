@@ -1,0 +1,7 @@
+# generated
+build/
+dist/
+# downloaded by build.ps1 -Fetch
+lib/
+.DS_Store
+Thumbs.db

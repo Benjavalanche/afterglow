@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Afterglow</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="engine/player.css">
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}body.live{cursor:none}#root{position:fixed;inset:0}</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="engine/load.js"></script>
+<script>
+/* play.html?saver=<id>&display=<name>&preview=1&close=1  (no saver = follow the playlist; close = shut the window on exit) */
+addEventListener('DOMContentLoaded', async () => {
+  const q = new URLSearchParams(location.search), AG = window.AG;
+  if (q.has('test')) return;
+  const s = await AG.loadSettings(), id = q.get('saver'), preview = q.has('preview'), root = document.getElementById('root');
+  if (q.has('overlay')) s.overlay.on = q.get('overlay') !== '0';
+  const o = id && Object.assign({}, s.opts[id]); if (o) for (const [k, v] of q) if (k.startsWith('o.')) o[k.slice(2)] = isNaN(v) ? (v === 'true' ? true : v === 'false' ? false : v) : +v;
+  const per = s.displays.per[q.get('display')];
+  if (per && per.role === 'black' && !id) return;
+  const mirror = q.get('mirror'); if (mirror === 'follow') { s.playlist.mode = 'single'; s.zones = 'one'; }
+  const p = window.player = new AG.Player(root, s, { display: q.get('display'), preview, fixed: id && AG.savers[id] ? { id, o } : null, onShow: (slot, i) => { if (mirror === 'lead') AG.host.post('now', { show: { slot: slot.index, id: i.id, o: i.o, seed: i.seed } }); } });
+  if (mirror === 'follow') AG.host.on('show', (d) => { if (p.slots[d.slot] && AG.savers[d.id]) p.slots[d.slot].show(d.id, d.o, d.seed); }); else p.start();
+  if (!preview) { document.body.classList.add('live'); p.bindExit(() => { if (AG.host.native) AG.host.post('exit'); else { if (q.has('close')) window.close(); setTimeout(() => { location.href = 'index.html'; }, q.has('close') ? 400 : 0); } }); if (AG.host.native) window.focus(); }
+  AG.host.on('settings', (n) => { p.s = AG.mergeSettings(n); });
+  AG.host.on('photos', (n) => { AG.data.photos = n; });
+  AG.host.post('ready');
+});
+</script>
+</body>
+</html>
