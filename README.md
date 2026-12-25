@@ -7,9 +7,9 @@
 - **A real Windows screen saver** (`.scr`), with the little preview, idle start and lock-on-wake you expect.
 - **Any size or shape.** Scenes are drawn for the screen they are on, so they add more world instead of stretching: laptops, 4:3, 16:9, wide, portrait, from HD to 4K and beyond.
 - **One monitor or several.** Each can play its own, or all the same, or one picture across all of them, or only the main one. Wide screens can also be split into two or three.
-- **Every saver has options**: about a thousand settings in total, plus a *Surprise me* button and 26 colour palettes.
+- **Every saver has options**: about a thousand settings in total, plus a *Surprise me* button and 26 color palettes.
 - **Real data from 32 public sources, if you want it**: where the space station is, tonight's aurora, every train in Finland, today's earthquakes, the Sun as it looked minutes ago.
-- **A shuffle with a memory**: nothing comes back until most of the others have had a turn, even after a restart. *Recently played* shows what you just saw, so you can watch it again or keep its colours.
+- **A shuffle with a memory**: nothing comes back until most of the others have had a turn, even after a restart. *Recently played* shows what you just saw, so you can watch it again or keep its colors.
 - **Easy on the eyes, if you want**: leave out the ones that flash or flicker, and let only dark, quiet ones play at night.
 - **Sort them full screen**: page through all of them, keep, rate or drop each one with a single key, and the good ones come up more often.
 - **An optional live dashboard** over any saver: time, weather, headlines, the next rocket launch, earthquakes, how the computer is doing, and a few popular apps.
@@ -29,7 +29,7 @@ New in 1.2: a lone thunderstorm, a canyon flight, a cabin in the snow, peaks abo
 
 Twenty-nine savers draw real, public information: satellites overhead, spacecraft talking to Earth, close asteroids, rocket launches, planets of other stars, storms and wildfires, wind, tides, ocean buoys, rivers, aircraft, ships, trains, bike docks, the power grid, Wikipedia edits, plants and animals people have just spotted, and paintings from a museum after closing.
 
-This is **off until you turn it on** under *Live world data*. Until then these savers show a saved sample and say so. Every source has its own switch and a test button, none needs a key, and only what is on screen is asked for. [The full list, with addresses and licences.](docs/DATA.md)
+This is **off until you turn it on** under *Live world data*. Until then these savers show a saved sample and say so. Every source has its own switch and a test button, none needs a key, and only what is on screen is asked for. [The full list, with addresses and licenses.](docs/DATA.md)
 
 ## Install on Windows
 
@@ -58,7 +58,7 @@ No browser installed that it knows? Open `web/index.html` in the one you have.
 
 ![The gallery](docs/screenshots/gallery.jpg)
 
-Browse, search, star favourites, hide the ones you never want, change options with a live preview, and choose what plays: everything, favourites, the ones you rated well, chosen categories, your own list, or just one. The mood filter finds the calm, lively, dark or bright ones.
+Browse, search, star favorites, hide the ones you never want, change options with a live preview, and choose what plays: everything, favorites, the ones you rated well, chosen categories, your own list, or just one. The mood filter finds the calm, lively, dark or bright ones.
 
 ### Sort them full screen
 
@@ -70,7 +70,7 @@ Press **Sort full screen** and go through them at full size. It remembers where 
 | --- | --- |
 | `→` `←` | next, back |
 | `↓` | never show this one |
-| `↑` | favourite |
+| `↑` | favorite |
 | `1` to `5` | rate it |
 | `R`, then `K` | try a new mix of options, then keep it |
 | `O` | all options |
@@ -87,7 +87,7 @@ Press **Sort full screen** and go through them at full size. It remembers where 
 | `Space` | pause |
 | `D` | show or hide the dashboard |
 | `I` | show the saver's name |
-| `F` | add to favourites |
+| `F` | add to favorites |
 | `X` | never show this one again |
 | `S` | save a picture, to `Pictures\Afterglow` |
 | `H` | show these keys |
@@ -155,4 +155,4 @@ To work on savers you only need a browser: open `web/index.html`, edit, reload. 
 
 All scenes, characters and names here were made for this project. The only pictures from elsewhere are the bundled samples for the live savers: public domain images from NASA and NOAA, and CC0 paintings from the Cleveland Museum of Art. Many nod to an era, a genre or a mood, but none copy another product's art, characters or look, and contributions should follow the same rule. Windows, Steam, Claude, Ollama and other names belong to their owners. They appear only to say what Afterglow works with, and none of those companies are involved.
 
-[MIT licence](LICENSE). Release files include Microsoft's WebView2 library, which has [its own licence](https://www.nuget.org/packages/Microsoft.Web.WebView2).
+[MIT license](LICENSE). Release files include Microsoft's WebView2 library, which has [its own license](https://www.nuget.org/packages/Microsoft.Web.WebView2).
