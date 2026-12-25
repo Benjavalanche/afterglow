@@ -35,7 +35,7 @@ Made by `node tools/list.mjs --md > docs/SAVERS.md`. Every saver has a speed set
 | **Tidying the Disk**<br>`tidy-disk` | Do not turn off your computer. Just watch the little squares. | 3 |
 | **Museum of Errors**<br>`error-museum` | Forgotten computers that never existed, each preserved at the exact moment it gave up. | 3 |
 | **Waking Up Slowly**<br>`boot-sequence` | Computers that never existed start themselves up, side by side, and take their time about it. | 3 |
-| **One-Bit World**<br>`one-bit` | Moons, mountains and seas in glorious two colours. | 3 |
+| **One-Bit World**<br>`one-bit` | Moons, mountains and seas in glorious two colors. | 3 |
 | **Greetings to All**<br>`demoscene` | Copper bars, a sine scroller, a spinning object. 64 KB of attitude. | 3 |
 | **Left or Right**<br>`slash-maze` | Flip a coin, draw a slash, move along. Do that forever and you get a maze. | 4 |
 | **Global Party Planner**<br>`party-planner` | A room-sized computer from 1983 has one job: get cake to everyone on Earth at the same moment. | 2 |
@@ -62,7 +62,7 @@ Made by `node tools/list.mjs --md > docs/SAVERS.md`. Every saver has a speed set
 | **Circuit City Limits**<br>`circuit-city` | A motherboard the size of your desk, pulsing with electricity. | 4 |
 | **Server Room**<br>`server-room` | Rows of blinking racks. Uses your real CPU, disks and network when connected. | 3 |
 | **Falling Sand**<br>`falling-sand` | Sand, water, fire, plants and oil, left unsupervised. | 4 |
-| **Travelling Salesman**<br>`salesman` | One route, hundreds of cities, slowly getting less embarrassing. | 3 |
+| **Traveling Salesman**<br>`salesman` | One route, hundreds of cities, slowly getting less embarrassing. | 3 |
 | **Busy Ants**<br>`langton` | Langton's ants and their weird cousins build highways out of nothing. | 5 |
 | **Deep Zoom**<br>`mandelbrot` | Falling into the edge of the Mandelbrot set. | 3 |
 | **Julia's Garden**<br>`julia` | Julia sets breathing from frost to coral and back. | 3 |
@@ -78,7 +78,7 @@ Made by `node tools/list.mjs --md > docs/SAVERS.md`. Every saver has a speed set
 | **RGB Everything**<br>`rgb-everything` | A keyboard as wide as your monitor. More RGB means more frames. | 4 |
 | **Tesla Coils**<br>`tesla-coil` | Coils trade lightning across the whole width of the screen. | 4 |
 | **Power Grid**<br>`power-grid` | Wind, sun, water and wires keep a sleepy town glowing through day and night. | 3 |
-| **Blueprints**<br>`blueprints` | A draughtsman who never sleeps, drawing machines that might work. | 2 |
+| **Blueprints**<br>`blueprints` | A draftsman who never sleeps, drawing machines that might work. | 2 |
 | **Clockwork**<br>`clockwork` | A wall of brass gears that actually mesh, and keep the right time. | 3 |
 | **Town on the Rug**<br>`rug-town` | Painted wooden blocks tumble out of nowhere and stack themselves into a small town on a striped rug. Mind your feet. | 3 |
 | **Paper Planes**<br>`paper-planes` | Folded from graph paper, homework and one tax form, circling a big blue room on warm air. | 3 |
@@ -114,7 +114,7 @@ Made by `node tools/list.mjs --md > docs/SAVERS.md`. Every saver has a speed set
 | **Odd Talents**<br>`odd-talents` | Rooftop practice for people with small, peculiar powers: pocket rain, paper birds made of light, stairs that are not there. | 3 |
 | **Glass Desert**<br>`glass-desert` | Rose dunes under a ringed planet, dusted with glass, while luminous sand rays glide just below the surface. | 4 |
 | **Iris Garden**<br>`iris-garden` | A meadow of irises, the eye kind, opening and narrowing as the light changes. No two share a pattern. | 4 |
-| **Lamplighter Harbour**<br>`lamplighters` | A crooked canal town at dusk. Small boats go round with long poles until every lamp is lit, then the tide turns. | 3 |
+| **Lamplighter Harbor**<br>`lamplighters` | A crooked canal town at dusk. Small boats go around with long poles until every lamp is lit, then the tide turns. | 3 |
 | **Lost Property**<br>`lost-property` | Shelves of forgotten things in a night office. Whenever the lamp flickers, something has moved. | 3 |
 | **Wet Neon**<br>`neon-rain-city` | A slow flight between wet towers, signs buzzing in alphabets nobody can read. | 4 |
 | **Closing Credits**<br>`closing-credits` | The full end credits of films that were never made, including the caterers. | 4 |
@@ -127,23 +127,23 @@ Made by `node tools/list.mjs --md > docs/SAVERS.md`. Every saver has a speed set
 | --- | --- | --- |
 | **Lava Lamp**<br>`lava-lamps` | Warm wax, slow physics. One giant lamp, or a whole shelf of them. | 4 |
 | **Action Painting**<br>`action-painting` | Flung enamel builds up on raw canvas, layer after layer. Drips included. | 3 |
-| **Primary Grid**<br>`primary-grid` | Black lines, primary colours and careful asymmetry that keeps rearranging itself. | 3 |
+| **Primary Grid**<br>`primary-grid` | Black lines, primary colors and careful asymmetry that keeps rearranging itself. | 3 |
 | **Brushed Night**<br>`brush-night` | Thousands of thick strokes follow a swirling sky over a sleeping village. | 3 |
 | **Composition**<br>`drifting-shapes` | Circles, arcs and diagonals drift into balance, then think better of it. | 3 |
 | **Bauhaus Tiles**<br>`bauhaus-tiles` | A wall of quarter circles and stripes, each quietly rotating into a new pattern. | 3 |
-| **Stained Glass**<br>`stained-glass` | Sunlight crawls across leaded glass and throws colour on the stone. | 3 |
+| **Stained Glass**<br>`stained-glass` | Sunlight crawls across leaded glass and throws color on the stone. | 3 |
 | **Kaleidoscope**<br>`kaleidoscope` | Mirrors on mirrors on mirrors. Tiles across a wide screen without a seam. | 4 |
-| **Watercolour**<br>`watercolour` | Wet pigment blooms and feathers across cold-press paper. | 3 |
+| **Watercolor**<br>`watercolour` | Wet pigment blooms and feathers across cold-press paper. | 3 |
 | **Rolling Woodblock**<br>`great-wave` | A woodblock-print sea that never stops curling. Little boats hold on. | 3 |
 | **Truchet Weave**<br>`truchet` | One tile, two rotations, endless knots. | 3 |
 | **Op Art**<br>`op-art` | Black and white lines that refuse to hold still, even when they do. | 4 |
 | **Penrose Bloom**<br>`penrose` | Kites and darts that never repeat, no matter how wide your screen is. | 3 |
 | **Harmonograph**<br>`harmonograph` | Swinging pendulums draw one perfect decaying curve after another. | 4 |
-| **String Art**<br>`string-art` | Coloured thread wound between nails. Straight lines, impossible curves. | 3 |
+| **String Art**<br>`string-art` | Colored thread wound between nails. Straight lines, impossible curves. | 3 |
 | **Flow Field**<br>`flow-field` | Ten thousand quiet lines combed by invisible wind. | 5 |
 | **Low Poly**<br>`low-poly` | A crumpled sheet of facets catching a slow moving light. | 3 |
 | **Zen Garden**<br>`zen-garden` | A rake circles stones in warm sand, wipes it smooth, and begins again. | 3 |
-| **Mobile**<br>`balance-mobile` | Balanced wires and painted metal, turning in a draught you cannot feel. | 4 |
+| **Mobile**<br>`balance-mobile` | Balanced wires and painted metal, turning in a draft you cannot feel. | 4 |
 | **Girih**<br>`girih` | Interlacing star patterns inspired by Islamic geometry, endlessly refolding. | 4 |
 | **Electric Flame**<br>`fractal-flame` | Flame fractals bred at random, glowing like silk in the dark. | 3 |
 | **Photo Drift**<br>`photo-drift` | Your pictures, slowly panned and zoomed. A wide screen gets several side by side instead of one badly cropped. | 3 |
@@ -159,7 +159,7 @@ Made by `node tools/list.mjs --md > docs/SAVERS.md`. Every saver has a speed set
 | Saver | What happens | Options |
 | --- | --- | --- |
 | **Night Train**<br>`night-train` | A sleeper carriage with the blinds up: villages, viaducts, forests and the odd station sliding past. | 4 |
-| **Herbarium**<br>`herbarium` | Botanical plates of plants that do not exist, inked, tinted and labelled in confident fake Latin. | 3 |
+| **Herbarium**<br>`herbarium` | Botanical plates of plants that do not exist, inked, tinted and labeled in confident fake Latin. | 3 |
 | **Rubber Ducks**<br>`rubber-ducks` | A container ship lost its cargo. The ducks have never been happier. | 3 |
 | **Shelf of Cats**<br>`sleepy-cats` | Cats on shelves. They nap, stretch, watch you, and push exactly one thing off at a time. | 3 |
 | **Tide Pools**<br>`tide-pools` | Low tide, and everyone who lives here is home: crabs, urchins, anemones, and a hermit looking at a bigger shell. | 3 |
@@ -186,7 +186,7 @@ Made by `node tools/list.mjs --md > docs/SAVERS.md`. Every saver has a speed set
 
 | Saver | What happens | Options |
 | --- | --- | --- |
-| **Half-Pipe Night**<br>`half-pipe` | Floodlights, fresh ice, and a queue of snowboarders each trying something slightly more unwise. | 4 |
+| **Half-Pipe Night**<br>`half-pipe` | Floodlights, fresh ice, and a line of snowboarders each trying something slightly more unwise. | 4 |
 | **Pond Skaters**<br>`pond-skaters` | A frozen pond at dusk, seen from above. Everyone leaves a line, and by midnight the ice is a drawing. | 4 |
 | **Snow People**<br>`snow-people` | Children build a long row of snow people, dress them from the lost property box, and the sun has the last word. | 3 |
 | **Cabin Window**<br>`cabin-window` | Warm inside, snowing outside. A candle on the sill, frost on the glass, now and then a fox. | 3 |
@@ -230,7 +230,7 @@ Made by `node tools/list.mjs --md > docs/SAVERS.md`. Every saver has a speed set
 | **Now Spinning**<br>`turntable` | Records on the platter, invented sleeves on the wall, dust in the lamplight. | 3 |
 | **Step Sequencer**<br>`step-sequencer` | A wall of glowing pads composing itself, sixteen steps at a time. | 4 |
 | **Equalizer City**<br>`equalizer-city` | Skyscrapers for bars, streets for the beat, a slow helicopter shot over all of it. | 3 |
-| **Liquid Light Show**<br>`liquid-light` | Coloured oil, water and a hot projector: the back wall of a 1967 ballroom. | 3 |
+| **Liquid Light Show**<br>`liquid-light` | Colored oil, water and a hot projector: the back wall of a 1967 ballroom. | 3 |
 
 ## Physics & light (20)
 
@@ -245,7 +245,7 @@ Made by `node tools/list.mjs --md > docs/SAVERS.md`. Every saver has a speed set
 | **Pendulum Wave**<br>`pendulum-wave` | A row of balls, each a hair slower than the last. Order, chaos, order. | 3 |
 | **Galton Board**<br>`galton-board` | Balls bounce left or right at random and still build the same bell every time. | 3 |
 | **Ink in Water**<br>`ink-in-water` | A real-time fluid: jets of ink curl, collide and fade to nothing. | 4 |
-| **Prism Bench**<br>`prism-bench` | White light, glass, and a proper ray tracer working out where every colour goes. | 4 |
+| **Prism Bench**<br>`prism-bench` | White light, glass, and a proper ray tracer working out where every color goes. | 4 |
 | **Double Slit**<br>`double-slit` | Waves pass two gaps, single dots land on the screen, and the stripes still appear. | 4 |
 | **Black Hole**<br>`black-hole` | Light bent around a singularity: the far side of the disk shows up over the top. | 4 |
 | **Chladni Plates**<br>`chladni` | Sand jumps off a singing plate and settles along the lines that stay still. | 3 |
@@ -276,15 +276,15 @@ Made by `node tools/list.mjs --md > docs/SAVERS.md`. Every saver has a speed set
 | Saver | What happens | Options |
 | --- | --- | --- |
 | **Cloud Spotter**<br>`cloud-spotter` | A field guide that labels the sky as it drifts by, and now and then admits that one looks like a rabbit. | 3 |
-| **Slime Mould Commute**<br>`slime-commute` | Thousands of brainless cells looking for porridge oats end up designing a rather good railway. | 4 |
-| **Crystal Growth**<br>`crystal-growth` | A dish of coloured solution cools overnight and fills with needles, plates and feathers. | 3 |
+| **Slime Mold Commute**<br>`slime-commute` | Thousands of brainless cells looking for porridge oats end up designing a rather good railway. | 4 |
+| **Crystal Growth**<br>`crystal-growth` | A dish of colored solution cools overnight and fills with needles, plates and feathers. | 3 |
 | **Seismograph Hut**<br>`seismograph` | Pens on drums, listening to an imaginary planet that mostly mutters and occasionally shouts. | 3 |
 | **Gyroid**<br>`gyroid` | Drift through the endless curved lattice found in butterfly wings and 3D-printed infill. | 4 |
 | **Double Helix**<br>`dna-helix` | DNA turning slowly, unzipping and copying itself as an enzyme rolls along. | 4 |
 | **Sequencing Run**<br>`gene-sequencer` | Gels, chromatograms and flow-cell clusters assembling a read, base by base. | 2 |
 | **Folding Problem**<br>`protein-fold` | A chain of amino acids wriggles, collapses and finds its shape. A nod to the idle PCs that helped. | 4 |
 | **Curious Minds**<br>`curious-minds` | Cheerful science facts on bright cards, for people who say "wait, really?" a lot. | 3 |
-| **Periodic Table**<br>`periodic-table` | All 118 elements breathing in waves of colour, with one stepping forward at a time. | 3 |
+| **Periodic Table**<br>`periodic-table` | All 118 elements breathing in waves of color, with one stepping forward at a time. | 3 |
 | **Under the Lens**<br>`under-the-lens` | Cells split, drift and shiver in a drop of pond water. | 3 |
 | **Petri Garden**<br>`petri-garden` | Colonies bloom in branching rings across a tray of dishes until the plates are swapped. | 3 |
 
@@ -313,19 +313,19 @@ Made by `node tools/list.mjs --md > docs/SAVERS.md`. Every saver has a speed set
 | **Long Distance Calls**<br>`deep-space-calls` | Which giant dish is talking to which spacecraft right now, and how long the words take to arrive. | 2 |
 | **Weather From the Sun**<br>`solar-wind-live` | The wind that left the Sun a few days ago, at today's real speed, parting around the Earth. | 2 |
 | **Aurora Tonight**<br>`aurora-tonight` | Both polar rings of light as forecast for the next hour, drawn as curtains standing on the globe. | 2 |
-| **The Sun, Minutes Ago**<br>`sun-today` | The Sun as it looks right now to a NASA observatory, in five colours of light your eyes can't see. | 2 |
+| **The Sun, Minutes Ago**<br>`sun-today` | The Sun as it looks right now to a NASA observatory, in five colors of light your eyes can't see. | 2 |
 | **The Whole Earth**<br>`whole-earth` | Real pictures of our planet from a million miles away, turning through its latest day. | 2 |
 | **Close Shaves**<br>`close-shaves` | Every asteroid due to pass near us in the next two months, at its true distance, with the Moon for scale. | 2 |
 | **Fireballs**<br>`fireballs-map` | Two hundred real meteors that lit up the sky, replayed in order over the places they fell. | 2 |
-| **Other Worlds**<br>`other-worlds` | A procession of planets we know are really out there, sized to scale and coloured by how hot they are. | 2 |
+| **Other Worlds**<br>`other-worlds` | A procession of planets we know are really out there, sized to scale and colored by how hot they are. | 2 |
 | **Next Off the Pad**<br>`next-launch` | The next real rocket launches, each waiting on its own pad, with the countdown running. | 2 |
 | **From the NASA Archive**<br>`nasa-gallery` | Pictures from NASA's own library, a different subject each day, drifting slowly past. | 2 |
 | **The Ground Today**<br>`quake-ripples` | Every noticeable earthquake of the last day, replayed so that the whole map shivers. | 3 |
 | **Open Cases**<br>`earth-events` | Storms, wildfires, icebergs and restless volcanoes that NASA and the USGS are watching today. | 2 |
-| **Where the Wind Is**<br>`world-wind` | The planet's wind this hour, combed out of real readings and coloured from bitter cold to desert hot. | 4 |
+| **Where the Wind Is**<br>`world-wind` | The planet's wind this hour, combed out of real readings and colored from bitter cold to desert hot. | 4 |
 | **What They Are Breathing**<br>`city-air` | Skylines of the world side by side, each behind exactly as much haze as its air has this hour. | 2 |
 | **Buoys Reporting**<br>`buoys-reporting` | Lonely instruments across the real oceans, each riding the swell it measured within the hour. | 3 |
-| **High Water**<br>`high-water` | A harbour that fills and empties with a real tide, four days of it, with a mark for where the water is now. | 3 |
+| **High Water**<br>`high-water` | A harbor that fills and empties with a real tide, four days of it, with a mark for where the water is now. | 3 |
 | **Every River at Once**<br>`rivers-now` | Real river gauges as a wall of waterfalls, each as wide as the water going past it at this moment. | 2 |
 | **Just Spotted**<br>`just-spotted` | Plants and animals that people around the world photographed and identified in the last little while. | 2 |
 | **Traffic Overhead**<br>`traffic-overhead` | Real aircraft over a big city, floating at their true heights above a map that turns slowly under them. | 3 |
@@ -335,7 +335,7 @@ Made by `node tools/list.mjs --md > docs/SAVERS.md`. Every saver has a speed set
 | **Keeping the Lights On**<br>`keeping-the-lights-on` | A countryside whose turbines, reactors, dams and chimneys work exactly as hard as Britain's grid is asking them to. | 1 |
 | **Someone Is Editing**<br>`someone-is-editing` | Each edit to English Wikipedia lands like a drop on dark water: bigger for more words, warm when words are taken out. | 2 |
 | **This Same Date**<br>`on-this-day` | What happened on this date in other years, strung along a glowing line that runs from antiquity to now. | 3 |
-| **After Closing Time**<br>`after-closing-time` | Real paintings from an open museum collection, hung in a long dark gallery while a torch goes slowly past. | 3 |
+| **After Closing Time**<br>`after-closing-time` | Real paintings from an open museum collection, hung in a long dark gallery while a flashlight goes slowly past. | 3 |
 | **Planet at a Glance**<br>`planet-at-a-glance` | One calm board for the whole world: space station, sun, aurora, quakes, launches, storms, air, bikes and the grid. | 3 |
 
 ## Dashboards & info (9)
@@ -350,4 +350,4 @@ Made by `node tools/list.mjs --md > docs/SAVERS.md`. Every saver has a speed set
 | **Little Robots**<br>`little-robots` | Small one-wheeled robots maintain your computer. Their workload is your actual CPU, disk and network. | 3 |
 | **Server Garden**<br>`server-garden` | Each CPU core is a plant. Work makes them bloom, idle time lets them rest, network traffic is bees. | 3 |
 | **Server Weather Report**<br>`server-weather` | Your computer as a climate. Processor heat, memory clouds, network winds, and a forecast that is mostly guesswork. | 2 |
-| **Download Harbour**<br>`download-harbour` | Every Steam download is a cargo boat being loaded. When it is full, it sails. When nothing is downloading, everyone fishes. | 3 |
+| **Download Harbor**<br>`download-harbour` | Every Steam download is a cargo boat being loaded. When it is full, it sails. When nothing is downloading, everyone fishes. | 3 |
