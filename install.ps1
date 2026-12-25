@@ -36,7 +36,8 @@ try { [void][Diagnostics.Process]::Start($first).WaitForExit(60000) } catch { Wr
 if (-not $NoShortcut) {
   $lnk = Join-Path ([Environment]::GetFolderPath('Programs')) 'Afterglow.lnk'
   $s = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk); $s.TargetPath = "$Dir\Afterglow.exe"; $s.WorkingDirectory = $Dir; $s.Description = 'Afterglow screen savers'; $s.Save()
-  Write-Output 'Added "Afterglow" to the Start menu'
+  $s = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Programs')) 'Start Afterglow now.lnk')); $s.TargetPath = "$Dir\Afterglow.exe"; $s.Arguments = '/s'; $s.WorkingDirectory = $Dir; $s.Description = 'Start the screen saver right away'; $s.Save()
+  Write-Output 'Added "Afterglow" and "Start Afterglow now" to the Start menu'
 }
 
 if (-not $NoActivate) {

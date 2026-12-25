@@ -2,7 +2,7 @@
    Plain scripts (no modules, no build step) so the whole thing also runs from file:// */
 (function () {
   'use strict';
-  const AG = (window.AG = { savers: {}, list: [], version: '1.1.0' });
+  const AG = (window.AG = { savers: {}, list: [], version: '1.2.0' });
 
   /* ---------- categories ---------- */
   AG.cats = {
@@ -122,7 +122,9 @@
     d.opts = opts;
     d.kind = d.kind || '2d';
     d.tags = d.tags || [];
-    if (AG.savers[d.id]) console.error('duplicate saver id ' + d.id);
+    const own = typeof document !== 'undefined' && document.currentScript && document.currentScript.dataset && document.currentScript.dataset.own;
+    if (typeof own === 'string') { d.id = 'own-' + String(d.id || d.name || own).toLowerCase().replace(/[^a-z0-9]+/g, '-'); d.own = own; d.name = d.name || d.id; d.desc = d.desc || `From ${own}.`; if (!AG.cats[d.cat]) d.cat = 'own'; if (d.cat === 'own') AG.cats.own = 'My own'; if (typeof d.make !== 'function') throw new Error('it has no make function'); const i = AG.list.findIndex((x) => x.id === d.id); if (i >= 0) AG.list.splice(i, 1); }
+    else if (AG.savers[d.id]) console.error('duplicate saver id ' + d.id);
     AG.savers[d.id] = d;
     AG.list.push(d);
     return d;

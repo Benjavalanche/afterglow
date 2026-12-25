@@ -1,12 +1,12 @@
 // End-to-end checks of the built Windows program: settings window, full screen on every display, wake-up, preview.
 // node tools/test-host.mjs   (needs dist/Afterglow from build.ps1; runs on a hidden desktop with its own data folder)
 import { spawn, execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync, rmSync, readFileSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, rmSync, readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..'), B = join(root, 'build'), exe = join(root, 'dist', 'Afterglow', 'Afterglow.scr'), helper = join(B, 'HostTest.exe'), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 mkdirSync(join(B, 'shots'), { recursive: true });
-execFileSync('C:/Windows/Microsoft.NET/Framework64/v4.0.30319/csc.exe', ['/nologo', '/out:' + helper, '/r:System.Windows.Forms.dll', '/r:System.Drawing.dll', join(root, 'tools', 'HostTest.cs')], { stdio: 'inherit' });
+const from = join(root, 'tools', 'HostTest.cs'); if (!existsSync(helper) || statSync(helper).mtimeMs < statSync(from).mtimeMs) /* once is enough, and a second run may be using it */ execFileSync('C:/Windows/Microsoft.NET/Framework64/v4.0.30319/csc.exe', ['/nologo', '/out:' + helper, '/r:System.Windows.Forms.dll', '/r:System.Drawing.dll', join(root, 'tools', 'HostTest.cs')], { stdio: 'inherit' });
 const flags = readFileSync(join(root, 'host', 'Program.cs'), 'utf8').match(/CoreWebView2EnvironmentOptions\("([^"]+)"/)[1];   // the debugging variable below replaces the app's own flags, so pass both
 let bad = 0; const check = (n, ok, x = '') => { console.log(`${ok ? 'pass' : 'FAIL'}  ${n}${x === '' ? '' : '  ' + x}`); if (!ok) bad++; };
 const want = process.argv.slice(2);
@@ -54,4 +54,24 @@ if (!want.length || want.includes('shared')) {
   ]); const log = readFileSync(join(B, 'data-shared', 'log.txt'), 'utf8'); check('no profile was refused', !/not usable|webview:/.test(log));
 }
 if (!want.length || want.includes('mirror')) await scene('mirror', 14, ['/s'], { displays: { mode: 'mirror' }, exit: { grace: 0.5 } }, async ({ pages }) => { const l = await pages(2); await sleep(4000); const s = await Promise.all(l.map((p) => p.ev('player.slots[0].cur&&player.slots[0].cur.id+":"+player.slots[0].cur.seed'))); check('mirrored displays show the same thing', s.length === 2 && s[0] && s[0] === s[1], s.join(' = ')); });
+/* A night's use with one data folder: keys on two displays, a saved picture, a file of the user's own, then the window that lists it all while the saver changes settings under it. */
+if (!want.length || want.includes('keys')) {
+  const D = join(B, 'data-keys'); rmSync(D, { recursive: true, force: true }); mkdirSync(join(D, 'savers'), { recursive: true });
+  writeFileSync(join(D, 'savers', 'mine.js'), readFileSync(join(root, 'web', 'app', 'my-first-saver.js'))); writeFileSync(join(D, 'savers', 'broken.js'), 'AG.add({ id: "oops", name: "Oops" });');
+  await scene('keys', 24, ['/s'], { playlist: { mode: 'shuffle', source: 'cats', cats: ['clock', 'art'], surprise: true }, exit: { grace: 0.3 } }, async ({ pages, done, out }) => {
+    const l = await pages(2); for (const p of l) await p.ev('(async()=>{for(let i=0;i<60&&!(window.player&&player.slots[0]&&player.slots[0].cur&&!player.slots[0].wait);i++)await new Promise(r=>setTimeout(r,100))})()'); await sleep(1500);
+    const now = () => Promise.all(l.map((p) => p.ev('player.slots[0].cur.id+":"+player.slots[0].cur.seed'))), f = await Promise.all(l.map((p) => p.ev('document.hasFocus()'))), primary = await Promise.all(l.map((p) => p.ev('screenX===0&&screenY===0'))); check('the main display has the keyboard', l.length < 2 || f[primary.indexOf(true)] === true, `focus ${f}, main ${primary}`);
+    const m = l[Math.max(0, primary.indexOf(true))], key = (k) => m.ev(`dispatchEvent(new KeyboardEvent('keydown',{key:'${k}'}))`), a = await now(); await key('ArrowRight'); await sleep(2600); const b = await now(); check('the next key moves every display on', a.every((x, i) => x !== b[i]), `${a} -> ${b}`);
+    await key(' '); await sleep(400); check('pause reaches every display', (await Promise.all(l.map((p) => p.ev('player.paused')))).every(Boolean)); await key(' ');
+    await key('f'); await key('s'); await sleep(3500); const pics = existsSync(join(D, 'pictures')) ? readdirSync(join(D, 'pictures')) : [], png = pics[0] && readFileSync(join(D, 'pictures', pics[0])); check('S saves a picture of the whole display', !!png && png.readUInt32BE(16) === (await m.ev('Math.round(innerWidth*devicePixelRatio)')), png ? `${pics[0]}, ${png.readUInt32BE(16)} x ${png.readUInt32BE(20)}, ${Math.round(png.length / 1024)} KB` : 'nothing saved');
+    const st = JSON.parse(readFileSync(join(D, 'settings.json'), 'utf8')); check('F is saved', st.favorites.length === 1, st.favorites.join()); await key('q'); await Promise.race([done, sleep(5000)]); check('another key ends it', out().includes('left by itself')); for (const p of l) { const e = p.errs.filter((x) => !/make function/.test(x)); check('no page errors but the broken file\'s own', !e.length, e.join(' ')); } }, 'keys');
+  const plays = existsSync(join(D, 'plays.json')) ? JSON.parse(readFileSync(join(D, 'plays.json'), 'utf8')) : []; check('what played is remembered', plays.length >= 4 && plays.every((p) => p.id && p.t && p.d), plays.map((p) => p.id).join(' ')); check('no saver came twice', new Set(plays.map((p) => p.id)).size === plays.length);
+  await scene('keys window', 22, [], null, async ({ pages }) => {
+    const [p] = await pages(1); check('window opens', !!p); if (!p) return; await sleep(1500); const go = (t) => p.ev(`[...document.querySelectorAll('#side button')].find(b=>b.textContent.startsWith('${t}')).click()`);
+    await go('Recently played'); await sleep(900); check('recently played lists them', (await p.ev('document.querySelectorAll(".was").length')) === plays.length); await p.shot('host-recent');
+    await go('Set up and help'); await sleep(900); const own = JSON.parse(await p.ev('JSON.stringify({f:AG.own.files,p:AG.own.problems,n:AG.list.filter(d=>d.own).map(d=>d.id)})')); check('own savers load, broken ones are named', own.n.join() === 'own-my-first-saver' && /make/.test(own.p['broken.js'] || ''), JSON.stringify(own)); await p.shot('host-own');
+    const st = JSON.parse(readFileSync(join(D, 'settings.json'), 'utf8')); st.favorites.push('pipes'); await sleep(300); writeFileSync(join(D, 'settings.json'), JSON.stringify(st)); await sleep(2200); check('changes made by the running saver reach the open window', (await p.ev('AG.settings.favorites.includes("pipes")')) === true);
+    const n0 = readdirSync(join(D, 'pictures')).length; await p.ev('AG.host.post=((o)=>(c,d)=>c==="open"?0:o(c,d))(AG.host.post)'); await go('All screensavers'); await sleep(900); await p.ev(`[...document.querySelectorAll('.acts button')].find(b=>b.textContent==='Save picture').click()`); for (let i = 0; i < 24 && readdirSync(join(D, 'pictures')).length === n0; i++) await sleep(500); const L = readdirSync(join(D, 'pictures')); check('the gallery saves a full-size picture', L.length === n0 + 1, L.join(' | '));
+    { const e = p.errs.filter((x) => !/make function/.test(x)); check('no page errors in the window', !e.length, e.join(' ')); } }, 'keys');
+}
 console.log(bad ? `${bad} problem(s)` : 'all good'); process.exit(bad ? 1 : 0);

@@ -1,4 +1,4 @@
-# All 257 savers
+# All 265 savers
 
 Made by `node tools/list.mjs --md > docs/SAVERS.md`. Every saver has a speed setting besides the options counted here.
 
@@ -121,7 +121,7 @@ Made by `node tools/list.mjs --md > docs/SAVERS.md`. Every saver has a speed set
 | **Slit-Scan**<br>`slit-scan` | An old optical trick, a moving slit and a long exposure, rebuilt as an endless corridor of light. | 4 |
 | **Survey Console**<br>`survey-console` | The instrument desk of a deep-water research boat: brass dials, a paper chart and a slow sonar. Can show your real system stats. | 3 |
 
-## Art & design (27)
+## Art & design (28)
 
 | Saver | What happens | Options |
 | --- | --- | --- |
@@ -152,8 +152,9 @@ Made by `node tools/list.mjs --md > docs/SAVERS.md`. Every saver has a speed set
 | **Loom**<br>`loom` | A wide loom weaves cloth thread by thread, changing pattern every so often. Selvedge to selvedge, however wide you go. | 4 |
 | **Quilting Bee**<br>`quilting-bee` | A quilt as wide as your desk pieces itself together, one stitched block after another, and never repeats. | 4 |
 | **The Haiku Machine**<br>`haiku-machine` | Assembles a fresh haiku every little while, brushes it onto paper, and counts the syllables on its fingers. | 2 |
+| **Silk**<br>`silk` | Heavy cloth folding over itself in a slow breeze. Dark, quiet and easy to fall asleep to. | 4 |
 
-## Nature (21)
+## Nature (23)
 
 | Saver | What happens | Options |
 | --- | --- | --- |
@@ -164,6 +165,8 @@ Made by `node tools/list.mjs --md > docs/SAVERS.md`. Every saver has a speed set
 | **Tide Pools**<br>`tide-pools` | Low tide, and everyone who lives here is home: crabs, urchins, anemones, and a hermit looking at a bigger shell. | 3 |
 | **The Greenhouse**<br>`greenhouse` | Shelves of pots, sped up. Things sprout, unfurl, lean at the sun, flower, and get repotted. | 4 |
 | **Kelp Forest**<br>`kelp-forest` | Forty feet down off a rocky coast, looking up. Everything sways at the same time. | 3 |
+| **Storm Cell**<br>`storm-cell` | A lone thunderstorm turns slowly over the plains, lit from inside by its own lightning. | 3 |
+| **Above the Clouds**<br>`above-the-clouds` | Peaks like islands in a slow white sea, from first light to the stars and round again. | 3 |
 | **Overgrown**<br>`vines` | Ivy creeps in from every edge until your monitor looks abandoned. | 4 |
 | **Four Seasons**<br>`seasons-tree` | Branching trees blossom, leaf, blaze and go bare. A year takes about two minutes. | 3 |
 | **Fireflies**<br>`fireflies` | A midsummer clearing. Give them a minute and they start to blink together. | 3 |
@@ -179,13 +182,14 @@ Made by `node tools/list.mjs --md > docs/SAVERS.md`. Every saver has a speed set
 | **Hanami**<br>`cherry-blossom` | Petals fall past lanterns and dark branches, faster when the wind picks up. | 3 |
 | **Butterfly House**<br>`butterflies` | Every wing pattern is generated. Nobody has ever seen these species before. | 4 |
 
-## Winter & climbing (9)
+## Winter & climbing (10)
 
 | Saver | What happens | Options |
 | --- | --- | --- |
 | **Half-Pipe Night**<br>`half-pipe` | Floodlights, fresh ice, and a queue of snowboarders each trying something slightly more unwise. | 4 |
 | **Pond Skaters**<br>`pond-skaters` | A frozen pond at dusk, seen from above. Everyone leaves a line, and by midnight the ice is a drawing. | 4 |
 | **Snow People**<br>`snow-people` | Children build a long row of snow people, dress them from the lost property box, and the sun has the last word. | 3 |
+| **Cabin Window**<br>`cabin-window` | Warm inside, snowing outside. A candle on the sill, frost on the glass, now and then a fox. | 3 |
 | **Snowed In**<br>`snowed-in` | Snow piles up on a lamplit village, roof by roof, until the wind clears it. | 4 |
 | **Powder Run**<br>`powder-run` | A snowboarder reads the terrain, launches, grabs, spins and (mostly) lands it. | 3 |
 | **Big Wall**<br>`big-wall` | Climbers work out sequences on a granite face, clip bolts, and sometimes take the whip. | 3 |
@@ -193,7 +197,7 @@ Made by `node tools/list.mjs --md > docs/SAVERS.md`. Every saver has a speed set
 | **Snow Globes**<br>`snow-globes` | Someone keeps shaking them. A row of tiny worlds under glass. | 2 |
 | **Frost Ferns**<br>`frost` | Ice feathers race across cold glass from every edge, then the morning sun melts them. | 2 |
 
-## Places (13)
+## Places (15)
 
 | Saver | What happens | Options |
 | --- | --- | --- |
@@ -202,6 +206,8 @@ Made by `node tools/list.mjs --md > docs/SAVERS.md`. Every saver has a speed set
 | **Dawn Patrol**<br>`surf-break` | One long wave peels along a warm morning, and there is room on it for everybody. | 4 |
 | **Sandcastle Contest**<br>`sandcastles` | Everyone builds until the tide comes in, and then everyone starts again. Nobody seems to mind. | 3 |
 | **Conveyor Lunch**<br>`conveyor-lunch` | Small plates go by on a belt the width of your desk. You are allowed to look. | 3 |
+| **Canyon Flight**<br>`canyon-flight` | Low over a river between banded walls, bend after bend, as the sun swings round. | 3 |
+| **Window Seat**<br>`window-seat` | Somewhere over somewhere: city lights, cloud tops and a blinking wing, from a quiet cabin. | 3 |
 | **Summer Palace**<br>`summer-palace` | Kunming Lake: the seventeen-arch bridge, Longevity Hill, willows and dragon boats. | 3 |
 | **Beijing Rooftops**<br>`forbidden-rooftops` | Golden palace roofs in front, a modern skyline behind, kites and pigeons between. | 3 |
 | **Ink Scroll**<br>`great-scroll` | An endless ink-wash landscape unrolls: mist, peaks, the Great Wall, a lone fishing boat. | 3 |
@@ -226,7 +232,7 @@ Made by `node tools/list.mjs --md > docs/SAVERS.md`. Every saver has a speed set
 | **Equalizer City**<br>`equalizer-city` | Skyscrapers for bars, streets for the beat, a slow helicopter shot over all of it. | 3 |
 | **Liquid Light Show**<br>`liquid-light` | Coloured oil, water and a hot projector: the back wall of a 1967 ballroom. | 3 |
 
-## Physics & light (19)
+## Physics & light (20)
 
 | Saver | What happens | Options |
 | --- | --- | --- |
@@ -234,6 +240,7 @@ Made by `node tools/list.mjs --md > docs/SAVERS.md`. Every saver has a speed set
 | **Laundry Day**<br>`laundry-day` | Washing lines strung across a whole street, and a wind that has opinions about socks. | 4 |
 | **Iron Filings**<br>`iron-filings` | Magnets slide about under a sheet of paper while ten thousand filings try to keep up. | 4 |
 | **Clack, Clack**<br>`clack-clack` | A long shelf of swinging steel-ball desk toys, each keeping its own time and its own opinion. | 4 |
+| **Ferrofluid**<br>`ferrofluid` | Black liquid metal grows spikes as a magnet passes, and follows the music when there is some. | 4 |
 | **Chaos Pendulums**<br>`double-pendulums` | A fan of double pendulums released a hair apart. They agree, briefly. | 4 |
 | **Pendulum Wave**<br>`pendulum-wave` | A row of balls, each a hair slower than the last. Order, chaos, order. | 3 |
 | **Galton Board**<br>`galton-board` | Balls bounce left or right at random and still build the same bell every time. | 3 |
@@ -264,7 +271,7 @@ Made by `node tools/list.mjs --md > docs/SAVERS.md`. Every saver has a speed set
 | **Signal Search**<br>`signal-search` | Radio dishes listen all night. Mostly static. Every so often, something repeats. | 3 |
 | **Galaxy Collision**<br>`galaxy-collision` | Two spirals pass through each other. It takes a billion years, or about a minute here. | 3 |
 
-## Science (11)
+## Science (12)
 
 | Saver | What happens | Options |
 | --- | --- | --- |
@@ -272,6 +279,7 @@ Made by `node tools/list.mjs --md > docs/SAVERS.md`. Every saver has a speed set
 | **Slime Mould Commute**<br>`slime-commute` | Thousands of brainless cells looking for porridge oats end up designing a rather good railway. | 4 |
 | **Crystal Growth**<br>`crystal-growth` | A dish of coloured solution cools overnight and fills with needles, plates and feathers. | 3 |
 | **Seismograph Hut**<br>`seismograph` | Pens on drums, listening to an imaginary planet that mostly mutters and occasionally shouts. | 3 |
+| **Gyroid**<br>`gyroid` | Drift through the endless curved lattice found in butterfly wings and 3D-printed infill. | 4 |
 | **Double Helix**<br>`dna-helix` | DNA turning slowly, unzipping and copying itself as an enzyme rolls along. | 4 |
 | **Sequencing Run**<br>`gene-sequencer` | Gels, chromatograms and flow-cell clusters assembling a read, base by base. | 2 |
 | **Folding Problem**<br>`protein-fold` | A chain of amino acids wriggles, collapses and finds its shape. A nod to the idle PCs that helped. | 4 |

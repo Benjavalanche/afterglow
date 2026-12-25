@@ -43,15 +43,17 @@ Public sources live in `web/engine/feeds.js`: an address, how often it may be as
 1. **It fits every shape.** Look at it in 16:9, portrait and something wide. Add more world when there is more room. Never stretch, and never leave the sides empty.
 2. **It keeps changing.** Something new should happen every ten seconds or so, for hours.
 3. **It is light**: under 8 ms a frame at 4K, and ready to draw in about a second.
-4. **It is yours.** Moods, eras and genres are fair game. Other people's characters, levels, logos, quotes and interfaces are not, and neither are lightly changed copies of them.
+4. **It is gentle, or says so.** If it is meant to flash, like lightning, give it `flash: true` so people who need to can leave it out.
+5. **It is yours.** Moods, eras and genres are fair game. Other people's characters, levels, logos, quotes and interfaces are not, and neither are lightly changed copies of them.
 
 ## Before a pull request
 
 ```bash
 node tools/shoot.mjs --ids paper-boats --w 1920 --h 1080 --v                                 # picture and frame time
 node tools/shoot.mjs --thumbs --out web/thumbs --w 1280 --h 720 --ids paper-boats            # gallery picture
+node tools/traits.mjs --ids paper-boats                                                      # does it flash, how busy, how bright
 node tools/list.mjs --md > docs/SAVERS.md
-node tools/check.mjs                                                                         # what CI runs
+node tools/check.mjs                                                                         # what CI runs, with test-plays.mjs
 ```
 
 If you changed the Windows program, build it and run `node tools/test-host.mjs`. It opens everything on a hidden desktop with its own settings folder, so your screen and settings are left alone. Two of its checks need two displays.

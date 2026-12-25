@@ -23,8 +23,8 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("Afterglow")]
 [assembly: AssemblyProduct("Afterglow")]
 [assembly: AssemblyDescription("Afterglow screensavers")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
 
 namespace Afterglow
 {
@@ -32,6 +32,9 @@ namespace Afterglow
     {
         internal static string Dir = AppDomain.CurrentDomain.BaseDirectory;
         internal static string DataDir = Environment.GetEnvironmentVariable("AFTERGLOW_DATA") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Afterglow");
+        /* pictures saved with S, and screensavers the user wrote: ordinary folders that updating or uninstalling never touches */
+        internal static string Pictures { get { string t = Environment.GetEnvironmentVariable("AFTERGLOW_DATA"); return t != null ? Path.Combine(t, "pictures") : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "Afterglow"); } }
+        internal static string Own { get { string t = Environment.GetEnvironmentVariable("AFTERGLOW_DATA"); return t != null ? Path.Combine(t, "savers") : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Afterglow", "Savers"); } }
         internal static string CacheDir = Environment.GetEnvironmentVariable("AFTERGLOW_DATA") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Afterglow");
 
         [STAThread]
@@ -107,12 +110,25 @@ namespace Afterglow
     {
         internal static object Data = new Dictionary<string, object>();
         static string File1 { get { return Path.Combine(Program.DataDir, "settings.json"); } }
-        internal static void Load() { try { if (File.Exists(File1)) Data = Json.Parse(File.ReadAllText(File1)) ?? Data; } catch (Exception e) { Log.Write("settings unreadable, using defaults: " + e.Message); } }
-        internal static void Save(object s)
+        static DateTime stamp;
+        static DateTime Written { get { try { return File.GetLastWriteTimeUtc(File1); } catch { return stamp; } } }
+        /* true when another Afterglow (the running screen saver, say) has saved since this one last read or wrote the file */
+        internal static bool ChangedOutside() { return File.Exists(File1) && Written != stamp; }
+        internal static bool Load() { stamp = Written; try { if (File.Exists(File1)) { Data = Json.Parse(File.ReadAllText(File1)) ?? Data; return true; } } catch (Exception e) { Log.Write("settings unreadable, keeping the ones in use: " + e.Message); } return false; }
+        internal static void Save(object s) { Data = s; Store(File1, s); stamp = Written; }
+        internal static void Store(string file, object s)
         {
-            Data = s;
-            try { Directory.CreateDirectory(Program.DataDir); string t = File1 + ".tmp"; File.WriteAllText(t, Json.Write(s)); if (File.Exists(File1)) File.Replace(t, File1, null); else File.Move(t, File1); } catch (Exception e) { Log.Write("could not save settings: " + e.Message); }
+            try { Directory.CreateDirectory(Program.DataDir); string t = file + ".tmp"; File.WriteAllText(t, Json.Write(s)); if (File.Exists(file)) File.Replace(t, file, null); else File.Move(t, file); } catch (Exception e) { Log.Write("could not save " + Path.GetFileName(file) + ": " + e.Message); }
         }
+    }
+
+    /* What has played, newest last. It stays on this computer; the shuffle uses it to avoid repeats and the window lists it. */
+    static class Plays
+    {
+        const int Max = 400; static string File1 { get { return Path.Combine(Program.DataDir, "plays.json"); } }
+        internal static List<object> List() { try { if (File.Exists(File1)) return new List<object>(Json.Parse(File.ReadAllText(File1)) as object[] ?? new object[0]); } catch (Exception e) { Log.Write("list of plays unreadable, starting a new one: " + e.Message); } return new List<object>(); }
+        internal static void Add(object p) { List<object> l = List(); l.Add(p); if (l.Count > Max) l.RemoveRange(0, l.Count - Max); Settings.Store(File1, l); }
+        internal static void Clear() { try { File.Delete(File1); } catch (Exception e) { Log.Write("could not clear the list of plays: " + e.Message); } }
     }
 
     /* Owns the windows, the message bridge and the wake-up logic. */
@@ -121,7 +137,7 @@ namespace Afterglow
         const string Site = "https://afterglow.example/";
         internal readonly string Mode; readonly IntPtr parent; readonly string saver, only;
         readonly List<View> views = new List<View>(); readonly Dictionary<int, string> shown = new Dictionary<int, string>();
-        CoreWebView2Environment env; Collector data; AudioTap audio; System.Windows.Forms.Timer watch; Point cursor; long born, handledAt = -9999, keyAt = -1; bool closing;
+        CoreWebView2Environment env; Collector data; AudioTap audio; System.Windows.Forms.Timer watch; Point cursor; long born, handledAt = -9999, keyAt = -1; int ticks; bool closing;
         static long Now { get { return Stopwatch.GetTimestamp() * 1000 / Stopwatch.Frequency; } }
 
         internal Host(string mode, IntPtr parent, string saver, string only)
@@ -164,6 +180,7 @@ namespace Afterglow
                 }
                 if (failed != null) throw failed;
                 foreach (View v in live.Skip(1)) await v.Attach(env, Site);
+                if (Mode == "s" && live.Length > 1) live[0].Front(); /* keys belong to the main display, whichever window opened last */
                 data = new Collector(Push); data.Start(Mode == "s" || Mode == "p");
                 if (Mode != "c" && Json.Bool(Settings.Data, "sources.audio", true)) { audio = new AudioTap(delegate(string j) { Push(j); }); audio.Start(); }
             }
@@ -173,10 +190,14 @@ namespace Afterglow
         /* any thread */
         void Push(string json) { if (closing) return; View v = views.FirstOrDefault(); if (v == null || !v.IsHandleCreated) return; try { v.BeginInvoke((Action)delegate { foreach (View w in views.ToArray()) w.Post(json); }); } catch (InvalidOperationException) { } }
 
+        void Others(View from, string json) { foreach (View v in views) if (v != from) v.Post(json); }
+        static string Note(string type, object d) { return Json.Write(new Dictionary<string, object> { { "type", type }, { "data", d } }); }
+
         /* Independent of the page: even if it hangs, moving the mouse or pressing a key always gets you out. */
         void Watch()
         {
             if (Mode == "p") { if (!Native.IsWindow(parent)) Quit("preview gone"); return; }
+            if (Mode == "c" && ++ticks % 25 == 0 && Settings.ChangedOutside() && Settings.Load()) { Push(Note("settings", Settings.Data)); if (data != null) data.Changed(); }
             if (Mode != "s" || closing) return;
             long age = Now - born; Point p = Cursor.Position; double grace = Json.Num(Settings.Data, "exit.grace", 1.2) * 1000;
             bool key = false, click = false; for (int k = 1; k < 255; k++) { if ((Native.GetAsyncKeyState(k) & 0x8000) == 0) continue; if (k <= 6) click = true; else if (k < 0xA6 || k > 0xB7) if (k != 0x10 && k != 0x11 && k != 0x12 && (k < 0xA0 || k > 0xA5) && k != 0x5B && k != 0x5C) key = true; }
@@ -208,7 +229,12 @@ namespace Afterglow
                     case "fetch": { string fu = Json.Str(m, "url"); reply(await Task.Run(() => Collector.World(fu))); break; }
                     case "exit": if (Mode == "s") Quit("page"); break;
                     case "settings.get": reply(Settings.Data); break;
-                    case "settings.set": { object s = Json.At(m, "settings"); if (s is Dictionary<string, object>) { Settings.Save(s); if (data != null) data.Changed(); } break; }
+                    case "settings.set": { object s = Json.At(m, "settings"); if (s is Dictionary<string, object>) { Settings.Save(s); Others(from, Note("settings", s)); if (data != null) data.Changed(); } break; }
+                    case "plays": reply(Plays.List()); break;
+                    case "played": { object p = Json.At(m, "play"); if (Mode == "s" && p is Dictionary<string, object>) { Plays.Add(p); Others(from, Note("played", p)); } break; }
+                    case "hot": if (Mode == "s") Others(from, Note("hot", Json.Str(m, "what"))); break;
+                    case "picture": reply(await from.Picture(Json.Str(m, "name", "Afterglow"), Json.At(m, "png") as string)); break;
+                    case "mine": reply(from.Own()); break;
                 }
                 if (Mode != "c") return;
                 switch (cmd)
@@ -221,7 +247,12 @@ namespace Afterglow
                     case "install.state": reply(Install.State()); break;
                     case "install.set": reply(Install.Set((int)Json.Num(m, "minutes", 10), Json.Bool(m, "secure"))); break;
                     case "install.clear": reply(Install.Clear()); break;
-                    case "open": if (Json.Str(m, "what") == "desk") Process.Start("control.exe", "desk.cpl,,@screensaver"); break;
+                    case "plays.clear": Plays.Clear(); break;
+                    case "open": switch (Json.Str(m, "what")) {
+                        case "desk": Process.Start("control.exe", "desk.cpl,,@screensaver"); break;
+                        case "pictures": Directory.CreateDirectory(Program.Pictures); Process.Start("explorer.exe", "\"" + Program.Pictures + "\""); break;
+                        case "own": { string d = Program.Own, first = Path.Combine(d, "my-first-saver.js"); if (!Directory.Exists(d)) { Directory.CreateDirectory(d); File.Copy(Path.Combine(Program.Dir, "web", "app", "my-first-saver.js"), first); } from.MapOwn(); if (Json.Bool(m, "show", true)) Process.Start("explorer.exe", "\"" + d + "\""); reply(d); break; }
+                    } break;
                 }
             }
             catch (Exception e) { Log.Write("message: " + e.Message); }
@@ -258,6 +289,7 @@ namespace Afterglow
             s.AreDevToolsEnabled = Environment.GetEnvironmentVariable("AFTERGLOW_DEV") == "1"; s.AreDefaultContextMenusEnabled = false; s.IsStatusBarEnabled = false; s.IsZoomControlEnabled = kind == Kind.Settings; s.AreBrowserAcceleratorKeysEnabled = false; s.IsBuiltInErrorPageEnabled = false; s.IsGeneralAutofillEnabled = false; s.IsPasswordAutosaveEnabled = false;
             w.SetVirtualHostNameToFolderMapping(new Uri(site).Host, Path.Combine(Program.Dir, "web"), CoreWebView2HostResourceAccessKind.Allow);
             string ph = Json.Str(Settings.Data, "sources.photos.folder"); if (ph.Length > 0 && Directory.Exists(ph)) w.SetVirtualHostNameToFolderMapping("photos.example", ph, CoreWebView2HostResourceAccessKind.Allow);
+            MapOwn();
             w.WebMessageReceived += delegate(object o, CoreWebView2WebMessageReceivedEventArgs e) { if (e.Source.StartsWith(site)) { string t; try { t = e.TryGetWebMessageAsString(); } catch { return; } host.Message(this, t); } };
             w.NavigationStarting += delegate(object o, CoreWebView2NavigationStartingEventArgs e) { if (!e.Uri.StartsWith(site)) e.Cancel = true; };
             w.NewWindowRequested += delegate(object o, CoreWebView2NewWindowRequestedEventArgs e) { e.Handled = true; };
@@ -265,6 +297,25 @@ namespace Afterglow
             if (kind == Kind.Settings) w.ContainsFullScreenElementChanged += delegate { Whole(w.ContainsFullScreenElement); };
             w.ProcessFailed += delegate(object o, CoreWebView2ProcessFailedEventArgs e) { Log.Write("web process: " + e.ProcessFailedKind); if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited && fails++ < 5) try { w.Reload(); } catch { } };
             w.Navigate(site + Url); if (kind != Kind.Preview) ctl.MoveFocus(CoreWebView2MoveFocusReason.Programmatic);
+        }
+        internal void Front() { if (IsDisposed || ctl == null) return; Activate(); ctl.MoveFocus(CoreWebView2MoveFocusReason.Programmatic); }
+
+        /* the user's own screensavers: plain .js files in their Documents folder */
+        internal void MapOwn() { try { if (ctl != null && Directory.Exists(Program.Own)) ctl.CoreWebView2.SetVirtualHostNameToFolderMapping("own.example", Program.Own, CoreWebView2HostResourceAccessKind.Allow); } catch (Exception e) { Log.Write("own savers: " + e.Message); } }
+        internal object Own() { try { DirectoryInfo d = new DirectoryInfo(Program.Own); if (!d.Exists) return new object[0]; return d.GetFiles("*.js").OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase).Take(200).Select(f => (object)new Dictionary<string, object> { { "name", f.Name }, { "url", "https://own.example/" + Uri.EscapeDataString(f.Name) + "?t=" + f.LastWriteTimeUtc.Ticks } }).ToArray(); } catch (Exception e) { Log.Write("own savers: " + e.Message); return new object[0]; } }
+
+        /* png: a picture the page already drew; without it, the window itself is photographed */
+        internal async Task<object> Picture(string name, string png)
+        {
+            try
+            {
+                Directory.CreateDirectory(Program.Pictures); name = new string(name.Where(c => !Path.GetInvalidFileNameChars().Contains(c)).Take(60).ToArray()).Trim(' ', '.'); if (name.Length == 0) name = "Afterglow";
+                string f = Path.Combine(Program.Pictures, name + " " + DateTime.Now.ToString("yyyy-MM-dd HH.mm.ss", System.Globalization.CultureInfo.InvariantCulture) + ".png"); byte[] b;
+                if (png != null) b = Convert.FromBase64String(png.Substring(png.IndexOf(',') + 1)); else using (MemoryStream s = new MemoryStream()) { await ctl.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, s); b = s.ToArray(); }
+                if (b.Length < 100 || b[0] != 0x89 || b[1] != 0x50 || b[2] != 0x4E || b[3] != 0x47) throw new Exception("not a picture"); File.WriteAllBytes(f, b);
+                return new Dictionary<string, object> { { "ok", true }, { "where", "Pictures\\Afterglow" }, { "file", Path.GetFileName(f) }, { "bytes", b.Length } };
+            }
+            catch (Exception e) { Log.Write("picture: " + e.Message); return new Dictionary<string, object> { { "ok", false }, { "msg", "The picture could not be saved: " + e.Message } }; }
         }
         /* the settings window fills its display while the page is in full screen (sorting), then goes back to where it was */
         Rectangle before; FormWindowState beforeState; bool whole;
@@ -295,7 +346,7 @@ namespace Afterglow
             using (RegistryKey k = Registry.CurrentUser.OpenSubKey(K))
             {
                 string c = Convert.ToString(k.GetValue("SCRNSAVE.EXE", "")); int t; int.TryParse(Convert.ToString(k.GetValue("ScreenSaveTimeOut", "600")), out t);
-                return new Dictionary<string, object> { { "active", Same(c) }, { "current", c.Length > 0 && !Same(c) ? Path.GetFileNameWithoutExtension(c) : "" }, { "minutes", Math.Max(1, t / 60) }, { "secure", Convert.ToString(k.GetValue("ScreenSaverIsSecure", "0")) == "1" } };
+                return new Dictionary<string, object> { { "active", Same(c) }, { "current", c.Length > 0 && !Same(c) ? Path.GetFileNameWithoutExtension(Native.LongPath(c)) : "" }, { "minutes", Math.Max(1, t / 60) }, { "secure", Convert.ToString(k.GetValue("ScreenSaverIsSecure", "0")) == "1" } };
             }
         }
         internal static object Set(int minutes, bool secure)

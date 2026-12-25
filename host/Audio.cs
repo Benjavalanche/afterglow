@@ -18,7 +18,19 @@ namespace Afterglow
 
         const int N = 2048; readonly Action<string> push; volatile bool on = true; readonly float[] ring = new float[N]; int head; readonly double[] re = new double[N], im = new double[N], win = new double[N];
         internal AudioTap(Action<string> p) { push = p; for (int i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.Cos(2 * Math.PI * i / N); }
-        internal void Start() { Thread t = new Thread(delegate() { while (on) { try { Listen(); } catch (Exception e) { Log.Write("audio: " + e.Message); } for (int i = 0; i < 50 && on; i++) Thread.Sleep(100); } }) { IsBackground = true, Name = "audio" }; t.SetApartmentState(ApartmentState.MTA); t.Start(); }
+        internal void Start()
+        {
+            /* no speakers, a sound driver that refuses, headphones just unplugged: wait a little longer after each failure, and write a given reason down once */
+            Thread t = new Thread(delegate()
+            {
+                int wait = 2; string said = null;
+                while (on)
+                {
+                    try { Listen(); wait = 2; said = null; } catch (Exception e) { if (e.Message != said) Log.Write("sound is not available, trying again now and then: " + (said = e.Message)); wait = Math.Min(300, wait * 2); }
+                    for (int i = 0; i < wait * 10 && on; i++) Thread.Sleep(100);
+                }
+            }) { IsBackground = true, Name = "audio" }; t.SetApartmentState(ApartmentState.MTA); t.Start();
+        }
         internal void Stop() { on = false; }
 
         static void Check(string what, int hr) { if (hr != 0) throw new Exception(string.Format("{0} failed (0x{1:X8})", what, hr)); }

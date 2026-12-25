@@ -7,7 +7,7 @@
     version: 1,
     displays: { mode: 'independent', per: {} },          // independent | mirror | span | primary ; per: {name:{role:'follow'|'saver'|'black', saver:id}}
     zones: 'one',                                         // one | two | three | center | shuffle  (only on displays wider than about 2:1)
-    playlist: { mode: 'shuffle', source: 'all', cats: [], items: [], single: 'glyph-rain', minutes: 5, transition: 'random', surprise: true, rated: true },
+    playlist: { mode: 'shuffle', source: 'all', cats: [], items: [], single: 'glyph-rain', minutes: 5, transition: 'random', surprise: true, rated: true, seasons: true, noFlash: false, nights: { on: false, from: '21:30', to: '07:00' } },
     favorites: [], hidden: [], ratings: {}, seen: [],     // ratings: id -> 1..5; seen: sorted at least once
     opts: {},                                             // per-saver option overrides
     look: { quality: 'auto', fps: 60, finish: 'soft', brightness: 100, showName: true, pixelShift: true, dim: { on: false, from: '22:30', to: '07:00', level: 40 } },
@@ -31,6 +31,8 @@
 
   const merge = (a, b) => { if (!b) return a; for (const k in b) { if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a[k] && typeof a[k] === 'object' && !Array.isArray(a[k])) merge(a[k], b[k]); else if (b[k] !== undefined) a[k] = b[k]; } return a; };
   AG.mergeSettings = (s) => merge(AG.defaultSettings(), s);
+  /* take over settings saved elsewhere without breaking references to the object everyone already holds */
+  AG.adoptSettings = (S, s) => { const n = AG.mergeSettings(s); for (const k in S) if (!(k in n)) delete S[k]; return Object.assign(S, n); };
 
   /* ---------- host bridge ---------- */
   const wv = window.chrome && window.chrome.webview;
@@ -56,6 +58,17 @@
     try { return AG.mergeSettings(JSON.parse(localStorage.getItem('afterglow') || '{}')); } catch (e) { return AG.defaultSettings(); }
   };
   AG.saveSettings = function (s) { if (wv) H.post('settings.set', { settings: s }); else try { localStorage.setItem('afterglow', JSON.stringify(s)); } catch (e) { /* private mode */ } };
+
+  /* ---------- the user's own savers: every .js file in Documents\\Afterglow\\Savers, loaded after the built-in ones ---------- */
+  AG.own = { files: [], problems: {} };
+  AG.loadOwn = async function () {
+    const L = wv ? (await H.ask('mine', {}, 4000)) || [] : []; AG.own.files = L.map((f) => f.name); AG.own.problems = {};
+    for (const f of L) await new Promise((done) => {
+      const s = document.createElement('script'), oops = (e) => { AG.own.problems[f.name] = String((e.error && e.error.message) || e.message || e); }; s.crossOrigin = 'anonymous'; s.src = f.url; s.dataset.own = f.name; s.async = false;
+      const n = AG.list.length, end = () => { removeEventListener('error', oops); if (!AG.own.problems[f.name] && !AG.list.some((d) => d.own === f.name)) AG.own.problems[f.name] = 'It does not call AG.add, so there is nothing to show'; s.remove(); done(n); };
+      addEventListener('error', oops); s.onload = end; s.onerror = () => { AG.own.problems[f.name] = 'It could not be read'; end(); }; document.head.append(s);
+    });
+  };
 
   /* ---------- demo data so every dashboard looks alive before it is configured ---------- */
   AG.demoData = function () {

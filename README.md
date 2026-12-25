@@ -1,6 +1,6 @@
 # Afterglow
 
-**257 screen savers for people who miss screen savers.** They fit the screen you have, whatever its shape, and as many screens as you plug in.
+**265 screen savers for people who miss screen savers.** They fit the screen you have, whatever its shape, and as many screens as you plug in.
 
 ![A wall of Afterglow savers](docs/screenshots/wall.jpg)
 
@@ -9,6 +9,8 @@
 - **One monitor or several.** Each can play its own, or all the same, or one picture across all of them, or only the main one. Wide screens can also be split into two or three.
 - **Every saver has options**: about a thousand settings in total, plus a *Surprise me* button and 26 colour palettes.
 - **Real data from 32 public sources, if you want it**: where the space station is, tonight's aurora, every train in Finland, today's earthquakes, the Sun as it looked minutes ago.
+- **A shuffle with a memory**: nothing comes back until most of the others have had a turn, even after a restart. *Recently played* shows what you just saw, so you can watch it again or keep its colours.
+- **Easy on the eyes, if you want**: leave out the ones that flash or flicker, and let only dark, quiet ones play at night.
 - **Sort them full screen**: page through all of them, keep, rate or drop each one with a single key, and the good ones come up more often.
 - **An optional live dashboard** over any saver: time, weather, headlines, the next rocket launch, earthquakes, how the computer is doing, and a few popular apps.
 - **Also runs on macOS and Linux**, or in any modern browser. It is plain JavaScript with no build step.
@@ -16,6 +18,10 @@
 ![The same saver on a portrait screen, a 4:3 screen and a 16:9 screen](docs/screenshots/shapes.jpg)
 
 [See the full list of savers.](docs/SAVERS.md) Lava lamps, snow, fluid simulations, fractals, a self-playing dungeon, furniture that assembles itself, print farms, snowboarders, a museum after closing, DNA sequencing runs, eleven clocks, and a radish with somewhere to be.
+
+New in 1.2: a lone thunderstorm, a canyon flight, a cabin in the snow, peaks above the clouds, a window seat, ferrofluid, silk and a gyroid.
+
+![Eight new savers](docs/screenshots/new.jpg)
 
 ## Live from the world
 
@@ -30,7 +36,7 @@ This is **off until you turn it on** under *Live world data*. Until then these s
 1. Download `Afterglow-x.y.z.zip` from [**Releases**](../../releases/latest) and unzip it.
 2. Double-click **install.cmd**.
 
-It copies the app to `%LOCALAPPDATA%\Programs\Afterglow`, adds a Start menu entry, makes Afterglow your screen saver and opens its window. No administrator rights are needed. **uninstall.cmd** puts your previous screen saver back.
+It copies the app to `%LOCALAPPDATA%\Programs\Afterglow`, adds *Afterglow* and *Start Afterglow now* to the Start menu, makes Afterglow your screen saver and opens its window. No administrator rights are needed. **uninstall.cmd** puts your previous screen saver back.
 
 The program is not code-signed, so Windows SmartScreen may ask before the first run, and some antivirus programs block a new, unsigned download until they have checked it. You can also read the code and [build it yourself](#build-it-yourself). It needs 64-bit Windows 10 or 11 and the WebView2 Runtime, which Windows 11 already includes.
 
@@ -52,7 +58,7 @@ No browser installed that it knows? Open `web/index.html` in the one you have.
 
 ![The gallery](docs/screenshots/gallery.jpg)
 
-Browse, search, star favourites, hide the ones you never want, change options with a live preview, and choose what plays: everything, favourites, the ones you rated well, chosen categories, your own list, or just one.
+Browse, search, star favourites, hide the ones you never want, change options with a live preview, and choose what plays: everything, favourites, the ones you rated well, chosen categories, your own list, or just one. The mood filter finds the calm, lively, dark or bright ones.
 
 ### Sort them full screen
 
@@ -83,9 +89,19 @@ Press **Sort full screen** and go through them at full size. It remembers where 
 | `I` | show the saver's name |
 | `F` | add to favourites |
 | `X` | never show this one again |
+| `S` | save a picture, to `Pictures\Afterglow` |
+| `H` | show these keys |
 | any other key, click or mouse movement | back to work |
 
-You can turn these keys off, so that every key ends it.
+With several displays, the keys work on all of them at once. You can turn them off, so that every key ends it.
+
+### Flashing light
+
+Every saver was measured for sudden changes in brightness, for fast flicker, for movement and for how much light it gives off. *What plays → Leave out the ones that flash or flicker* uses those measurements, which are stricter than the WCAG 2.3.1 guideline. They cover the standard look and two shuffled ones for each saver, so they are careful but not a medical guarantee. Your own savers are not measured.
+
+### Your own savers
+
+Put a `.js` file in `Documents\Afterglow\Savers` and it joins the gallery and the shuffle. *Set up and help → Your own screensavers* opens the folder with a commented example in it. A saver is code that runs inside Afterglow, so only add files you trust.
 
 ## As a dashboard
 
@@ -113,7 +129,7 @@ There is no account, no key to enter, no analytics and no update check.
 | Ollama | the address you enter, normally your own machine |
 | Claude Code | reads counts from local session files. Message text is not kept or shown. It also asks status.claude.com whether the service is up |
 
-Settings live in `%APPDATA%\Afterglow`.
+Settings and the list of what played recently live in `%APPDATA%\Afterglow` and are never sent anywhere. *Clear the list* empties it.
 
 ## Build it yourself
 

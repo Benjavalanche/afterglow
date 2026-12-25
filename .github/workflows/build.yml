@@ -17,7 +17,10 @@ jobs:
         with:
           node-version: 22
       - name: Check every saver
-        run: node tools/check.mjs
+        shell: bash
+        run: |
+          node tools/check.mjs
+          node tools/test-plays.mjs
       - name: Build
         shell: pwsh
         run: |

@@ -4,7 +4,7 @@
     ./build.ps1 -Fetch     first download Microsoft's WebView2 library from nuget.org into lib/
     ./build.ps1 -Zip       also make dist/Afterglow-<version>.zip
 #>
-param([switch]$Fetch, [switch]$Zip, [string]$Version = '1.1.0')
+param([switch]$Fetch, [switch]$Zip, [string]$Version = '1.2.0')
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot; $lib = Join-Path $root 'lib'; $dist = Join-Path $root 'dist'; $app = Join-Path $dist 'Afterglow'
 $wv = '1.0.1072.54'

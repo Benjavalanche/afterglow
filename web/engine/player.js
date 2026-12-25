@@ -42,35 +42,27 @@
     /* false while the graphics driver is still building this saver in the background */
     ready() { return this.dead || !!this.env.capture || !this.run.ready || this.run.ready(); }
     frame(dt) { if (this.dead || !this.ready()) return; dt = Math.min(dt, 0.1) * (this.o.speed || 1); this.t += dt; try { this.run.draw(this.t, dt); if (this.fin) this.fin.draw(); } catch (e) { console.error(`[${this.id}] ${e.stack || e}`); this.dead = true; } }
+    /* copies the finished picture, glow and text layers included, into another canvas; call it right after frame() */
+    paint(g, x, y, w, h) {
+      g.save(); g.imageSmoothingQuality = 'high'; for (const q of this.el.querySelectorAll('canvas')) { if (q.style.display === 'none') continue; const bl = q.classList.contains('ag-bloom'); g.globalCompositeOperation = bl ? 'screen' : 'source-over'; g.globalAlpha = bl ? +q.style.opacity || 0 : 1; g.drawImage(q, x, y, w, h); }
+      if (this.fin) { g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x + w / 2, y + h / 2); g.scale(w * 0.75, h * 0.85); const v = g.createRadialGradient(0, 0, 0, 0, 0, 1); v.addColorStop(0.55, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.24)'); g.fillStyle = v; g.fillRect(-1, -1, 2, 2); } g.restore();
+    }
     end() { try { if (this.run && this.run.end) this.run.end(); } catch (e) { /* already gone */ } this.el.remove(); this.dead = true; }
   };
-
-  /* every saver the playlist may pick from */
-  AG.poolOf = (s) => {
-    const p = s.playlist, hid = new Set(s.hidden); let ids = AG.list.map((d) => d.id);
-    if (p.source === 'favorites') ids = ids.filter((i) => s.favorites.includes(i)); else if (p.source === 'cats') ids = ids.filter((i) => p.cats.includes(AG.savers[i].cat)); else if (p.source === 'rated') ids = ids.filter((i) => (s.ratings[i] || 0) >= 4); else if (p.source === 'custom') ids = p.items.filter((i) => AG.savers[i]);
-    ids = ids.filter((i) => !hid.has(i));
-    return ids.length ? ids : AG.list.map((d) => d.id);
-  };
-
-  /* four stars: twice per round, five: three times, one or two: every other round */
-  AG.weigh = (s, pool) => { if (!s.playlist.rated) return pool; const out = pool.flatMap((id) => { const r = s.ratings[id] || 3; return r >= 5 ? [id, id, id] : r === 4 ? [id, id] : r <= 2 && Math.random() < 0.5 ? [] : [id]; }); return out.length ? out : pool; };
 
   const TRANS = ['fade', 'wipe', 'iris', 'blinds', 'slide', 'diagonal', 'curtain', 'cut'];
   AG.transitions = TRANS;
 
   class Slot {
-    constructor(player, box, index) { this.p = player; this.box = box; this.index = index; this.cur = null; this.old = null; this.hist = []; this.left = 0; this.bag = []; }
+    constructor(player, box, index) { this.p = player; this.box = box; this.index = index; this.cur = null; this.old = null; this.hist = []; this.left = 0; }
     pool() { return this.p.pool(this.index); }
     pick() {
-      const pl = this.p.s.playlist, pool = this.pool();
-      if (!pool.length) return 'starfield';
-      if (pl.mode === 'order') { this.oi = (this.oi === undefined ? Math.floor(Math.random() * pool.length * (this.index ? 1 : 0)) : this.oi + 1) % pool.length; return pool[this.oi]; }
-      if (!this.bag.length) this.bag = AG.rng((Math.random() * 1e9) | 0).sh(AG.weigh(this.p.s, pool));
-      const on = new Set(this.p.slots.map((q) => q !== this && q.cur && q.cur.id)); /* neighbours should not show the same thing */
-      const i = this.bag.length - 1 - [...this.bag].reverse().findIndex((b) => !on.has(b)); return this.bag.splice(i < this.bag.length ? i : -1, 1)[0];
+      const pl = this.p.s.playlist, pool = this.pool(); if (!pool.length) return 'starfield';
+      if (pl.mode === 'order') return AG.following(pool, this.where());
+      return AG.choose(this.p.s, pool, { not: new Set(this.p.slots.map((q) => q.cur && q.cur.id).filter(Boolean)) }); /* neighbours should not show the same thing */
     }
-    options(id) { const s = this.p.s, saved = s.opts[id]; if (saved) return saved; return s.playlist.surprise && !this.p.fixed ? AG.surprise(id, AG.rng((Math.random() * 1e9) | 0)) : {}; }
+    where() { return this.p.cfg.display || ''; }
+    options(id) { const s = this.p.s, saved = s.opts[id]; if (saved) return saved; return s.playlist.surprise && !this.p.fixed && !AG.isNight(s) /* the calm-night choice was measured with the standard look */ ? AG.surprise(id, AG.rng((Math.random() * 1e9) | 0)) : {}; }
     show(id, o, seed) {
       const kind = this.p.s.playlist.transition === 'random' ? TRANS[(Math.random() * (TRANS.length - 1)) | 0] : this.p.s.playlist.transition, first = !this.cur;
       if (this.wait) { this.cur.end(); this.cur = this.old; this.old = null; this.wait = null; } /* never got as far as being shown */
@@ -84,7 +76,7 @@
       const begin = () => { this.wait = null; inst.el.style.visibility = ''; if (this.p.env.capture) done(); else { const a = inst.el.animate(K, { duration: dur, easing: 'cubic-bezier(.4,0,.2,1)' }); a.onfinish = done; } this.p.onShow(this, inst); };
       if (inst.ready()) begin(); else { inst.el.style.visibility = 'hidden'; this.wait = begin; } /* the old one plays on meanwhile */
     }
-    next() { this.show(this.pick()); }
+    next() { const id = this.pick(); this.show(id); if (!this.p.cfg.preview && !this.p.fixed && this.pool().length > 1) AG.plays.note({ id, o: this.cur.o, seed: this.cur.seed, t: Date.now(), d: this.where() }); }
     prev() { if (this.hist.length < 2) return; this.hist.pop(); const [id, o, seed] = this.hist.pop(); this.show(id, o, seed); }
     frame(dt, raw) {
       if (!this.cur) return;
@@ -93,7 +85,7 @@
       if (this.wait) { if (!this.cur.ready()) return; this.wait(); }
       this.cur.frame(dt);
       this.left -= raw;
-      if (this.left <= 0 && this.p.s.playlist.mode !== 'single' && !this.p.fixed) this.next();
+      if (this.left <= 0 && this.p.s.playlist.mode !== 'single' && !this.p.fixed) { const q = this.pool(); if (q.length === 1 && q[0] === this.cur.id) this.left = this.p.s.playlist.minutes * 60; else this.next(); }
     }
     /* step resolution down if this machine cannot keep up, remember the answer */
     adapt(raw, target) {
@@ -131,10 +123,10 @@
     }
     relayout() { const cur = this.slots.map((q) => q.cur && [q.cur.id, q.cur.o, q.cur.seed]); this.layout(); this.slots.forEach((q, i) => (cur[i] ? q.show(...cur[i]) : this.fixed ? q.show(this.fixed.id, this.fixed.o) : q.next())); }
     pool(slot = 0) {
-      const p = this.s.playlist, hid = new Set(this.s.hidden), per = this.cfg.display && this.s.displays.per[this.cfg.display];
+      const p = this.s.playlist, per = this.cfg.display && this.s.displays.per[this.cfg.display];
       if (per && per.role === 'saver' && AG.savers[per.saver]) return [per.saver];
       if (p.mode === 'single' && AG.savers[p.single]) return [p.single];
-      if (this.zone === 'center' && slot !== 1) { const side = AG.list.filter((d) => d.cat === 'info' || d.cat === 'clock').map((d) => d.id).filter((i) => !hid.has(i)); if (side.length) return side; }
+      if (this.zone === 'center' && slot !== 1) { const side = AG.list.filter((d) => d.cat === 'info' || d.cat === 'clock').map((d) => d.id).filter((i) => AG.allowed(this.s, i)); if (side.length) return side; }
       return AG.poolOf(this.s);
     }
     start() { this.slots.forEach((q) => { if (this.fixed) q.show(this.fixed.id, this.fixed.o, this.fixed.seed); else q.next(); }); }
@@ -154,7 +146,7 @@
     }
     look() {
       const L = this.s.look; let b = L.brightness / 100;
-      if (L.dim.on) { const m = (x) => { const [h, k] = x.split(':').map(Number); return h * 60 + k; }, d = new Date(), n = d.getHours() * 60 + d.getMinutes(), a = m(L.dim.from), z = m(L.dim.to); if (a < z ? n >= a && n < z : n >= a || n < z) b *= L.dim.level / 100; }
+      if (L.dim.on && AG.between(L.dim.from, L.dim.to)) b *= L.dim.level / 100;
       this.dim.style.opacity = this.env.capture ? 0 : 1 - AG.clamp(b, 0.05, 1);
       if (L.pixelShift && !this.env.capture && !this.cfg.preview) { const k = (this.sh = (this.sh || 0) + 1) * 0.7; this.inner.style.transform = `translate(${(Math.sin(k) * 4).toFixed(1)}px,${(Math.cos(k * 1.3) * 4).toFixed(1)}px) scale(1.006)`; }
     }
@@ -162,15 +154,36 @@
     say(t, ms = 4000) { this.label.textContent = t; this.label.classList.add('on'); clearTimeout(this.lt); this.lt = setTimeout(() => this.label.classList.remove('on'), ms); }
     next() { this.slots.forEach((q) => q.next()); }
     prev() { this.slots.forEach((q) => q.prev()); }
+    pause(on = !this.paused) { this.paused = on; this.say(on ? 'Paused' : 'Playing', 1500); }
+    /* the one that favourite, never show and rate mean: the middle on a centre-and-wings layout, else the first */
+    main() { const q = this.slots[this.zone === 'center' ? 1 : 0]; return q && q.cur; }
+    /* everything on screen drawn into one canvas, at full sharpness */
+    snapshot() {
+      const b = this.root.getBoundingClientRect(), k = devicePixelRatio, out = AG.canvas(b.width * k, b.height * k), g = out.getContext('2d'); for (const q of this.slots) if (q.cur) { const r = q.box.getBoundingClientRect(); q.cur.frame(0); q.cur.paint(g, (r.left - b.left) * k, (r.top - b.top) * k, r.width * k, r.height * k); }
+      return out;
+    }
+    /* Save a picture. A running screen saver has its window photographed, overlay and all; the sorter and a browser draw it themselves. Resolves to what to tell the user. */
+    async picture() {
+      const c = this.main(), name = c ? c.def.name : 'Afterglow', native = AG.host.native, told = (r) => (r && r.ok ? `Saved in ${r.where}` : (r && r.msg) || 'The picture could not be saved');
+      if (native && !this.cfg.preview) { const l = this.label; l.style.transition = 'none'; l.classList.remove('on'); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); const r = await AG.host.ask('picture', { name }, 20000); l.style.transition = ''; return told(r); }
+      const out = this.snapshot(); if (native) return told(await AG.host.ask('picture', { name, png: out.toDataURL('image/png') }, 30000));
+      return new Promise((res) => out.toBlob((f) => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = `${name}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); res('Saved to your downloads'); }));
+    }
     toggleOverlay() { if (this.overlay) { this.overlay.end(); this.overlay = null; } else this.overlay = new AG.Overlay(this.root, this.s); }
     end() { cancelAnimationFrame(this.raf); clearInterval(this.slow); window.removeEventListener('resize', this.onresize); this.slots.forEach((q) => { if (q.cur) q.cur.end(); if (q.old) q.old.end(); }); if (this.overlay) this.overlay.end(); this.root.innerHTML = ''; }
+
+    act(what) { if (what === 'next' || what === 'prev') { this.paused = false; this[what](); } else if (what === 'pause' || what === 'play') this.pause(what === 'pause'); else if (what === 'overlay') this.toggleOverlay(); }
 
     /* keyboard + mouse: hotkeys act, anything else leaves the screensaver */
     bindExit(exit) {
       const s = this.s; let mx = null, my = null, done = false; const t0 = performance.now(), leave = (why) => { if (done || performance.now() - t0 < s.exit.grace * 1000) return; done = true; exit(why); };
       const key = (e) => {
-        const k = e.key.toLowerCase(), hot = { arrowright: () => this.next(), n: () => this.next(), arrowleft: () => this.prev(), p: () => this.prev(), ' ': () => { this.paused = !this.paused; this.say(this.paused ? 'Paused' : 'Playing', 1500); }, d: () => this.toggleOverlay(), i: () => this.say(this.slots.map((q) => q.cur && `${q.cur.def.name}: ${q.cur.def.desc}`).join('   ·   '), 9000), x: () => { const id = this.slots[0].cur.id; if (!s.hidden.includes(id)) s.hidden.push(id); AG.saveSettings(s); this.next(); setTimeout(() => this.say(`${AG.savers[id].name} will not be shown again`, 3000), 60); }, f: () => { const id = this.slots[0].cur.id, i = s.favorites.indexOf(id); if (i < 0) s.favorites.push(id); else s.favorites.splice(i, 1); AG.saveSettings(s); this.say(i < 0 ? '★ Added to favourites' : 'Removed from favourites', 2000); } };
-        if (s.exit.hotkeys && hot[k] && !e.ctrlKey && !e.altKey && !e.metaKey) { e.preventDefault(); AG.host.post('handled'); hot[k](); return; }
+        const k = e.key.toLowerCase(), all = (what) => () => { this.act(what); AG.host.post('hot', { what }); };
+        const hot = { arrowright: all('next'), n: all('next'), arrowleft: all('prev'), p: all('prev'), ' ': all(this.paused ? 'play' : 'pause'), d: all('overlay'), h: () => this.say('→ next    ← back    Space pause    F favourite    X never show    S save a picture    I what is this    D overlay    any other key wakes', 9000), s: () => { this.picture().then((m) => this.say(m, 3000)); },
+          i: () => this.say(this.slots.map((q) => q.cur && `${q.cur.def.name}: ${q.cur.def.desc}`).join('   ·   '), 9000),
+          x: () => { const c = this.main(); if (!c) return; if (!s.hidden.includes(c.id)) s.hidden.push(c.id); AG.saveSettings(s); this.slots.filter((q) => q.cur && q.cur.id === c.id).forEach((q) => q.next()); setTimeout(() => this.say(`${c.def.name} will not be shown again`, 3000), 60); },
+          f: () => { const c = this.main(); if (!c) return; const i = s.favorites.indexOf(c.id); if (i < 0) s.favorites.push(c.id); else s.favorites.splice(i, 1); AG.saveSettings(s); this.say(i < 0 ? `★ ${c.def.name} is a favourite` : `${c.def.name} is no longer a favourite`, 2200); } };
+        if (s.exit.hotkeys && Object.hasOwn(hot, k) && !e.ctrlKey && !e.altKey && !e.metaKey) { e.preventDefault(); AG.host.post('handled'); hot[k](); return; }
         if (['shift', 'control', 'alt', 'meta', 'volumeup', 'volumedown', 'audiovolumeup', 'audiovolumedown', 'audiovolumemute', 'mediaplaypause', 'mediatracknext', 'mediatrackprevious'].includes(k)) { AG.host.post('handled'); return; }
         leave('key');
       };

@@ -135,15 +135,15 @@
     id: 'text3d', name: 'Chunky 3D Text', cat: 'classic', desc: 'Voxel letters or the time, tumbling with confidence.', tags: ['3d', 'text', 'clock'],
     opts: { show: { sel: ['Time', 'Message', 'Date'], def: 'Time', label: 'Show' }, text: { text: 'AFTERGLOW', label: 'Message' }, motion: { sel: ['Sway', 'Spin', 'Wave', 'Tumble'], def: 'Wave', label: 'Motion' }, pal: 'Afterglow' },
     make(S) {
-      const { R, o, P } = S, G = AG.g3(S, { shadow: true }), c = AG.canvas(200, 26), k = c.getContext('2d', { willReadFrequently: true }); let last = '', vox = [], wd = 1;
+      const { R, o, P } = S, G = AG.g3(S, { shadow: true }), c = AG.canvas(200, 26), k = c.getContext('2d', { willReadFrequently: true }); const dust = AG.times(70 * Math.max(1, S.asp / 1.8), () => [R.f(-0.95, 0.95), R.f(0, 44), R.f(-70, -14), R.f(0.4, 1.6), R.f(0.35, 1.3), R()]); let last = '', vox = [], wd = 1;
       const build = (s) => { k.fillStyle = '#000'; k.fillRect(0, 0, 200, 26); k.fillStyle = '#fff'; k.font = `800 22px ${AG.font.ui}`; k.textBaseline = 'middle'; k.textAlign = 'left'; k.letterSpacing = '2px'; k.fillText(s, 2, 14); wd = Math.min(196, Math.ceil(k.measureText(s).width)); const d = k.getImageData(0, 0, 200, 26).data; vox = []; for (let y = 0; y < 26; y++) for (let x = 0; x < wd + 4; x++) if (d[(y * 200 + x) * 4] > 80) vox.push([x - wd / 2 - 2, 13 - y]); };
       return { draw(t) {
         const s = o.show === 'Message' ? String(o.text || 'Afterglow').slice(0, 24) : o.show === 'Date' ? new Date().toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) : AG.fmt.time(); if (s !== last) { build(s); last = s; }
-        const fit = Math.max(wd / (S.asp * 0.72), 26), z = fit * 1.42;
-        G.begin({ eye: [0, 5, z], at: [0, 0, 0], fov: 0.72, bg: P.bg, fog: [z * 1.4, z * 3], sun: [0.5, 0.8, 0.7], sunCol: [1, 0.96, 0.9], amb: [0.35, 0.36, 0.45], gnd: [0.1, 0.08, 0.14], sr: wd * 0.62, lights: [{ p: [Math.sin(t * 0.7) * wd * 0.6, 8, 14], c: P.i3(2), i: 1.1, f: 0.004 }] });
+        const fit = Math.max(wd / (S.asp * 0.84), 24), z = fit * 1.42, floor = -15.5, stage = o.motion === 'Wave' || o.motion === 'Sway';
+        G.begin({ eye: [Math.sin(t * 0.13) * z * 0.12, stage ? 7 : 5, z], at: [0, stage ? -2.5 : 0, 0], fov: 0.72, bg: [AG.mix(P.bg, P.i(2), P.light ? 0.1 : 0.16), P.bg], fog: [z * 1.4, z * 3], sun: [0.5, 0.8, 0.7], sunCol: [1, 0.96, 0.9], amb: [0.35, 0.36, 0.45], gnd: [0.1, 0.08, 0.14], sr: wd * 0.62, lights: [{ p: [Math.sin(t * 0.7) * wd * 0.6, 8, 14], c: P.i3(2), i: 1.1, f: 0.004 }] });
         const m = { Sway: M.trs(0, 0, 0, Math.sin(t * 0.5) * 0.16, Math.sin(t * 0.7) * 0.55), Spin: M.trs(0, 0, 0, 0.12, t * 0.5), Wave: M.trs(0, 0, 0, -0.06, Math.sin(t * 0.33) * 0.3), Tumble: M.trs(0, 0, 0, t * 0.43, t * 0.31, t * 0.11) }[o.motion]; G.push(m);
-        for (const [x, y] of vox) { const w = o.motion === 'Wave' ? Math.sin(x * 0.13 - t * 2) * 1.8 : 0, c1 = P.rgb(x / Math.max(30, wd) * 0.6 + t * 0.03); G.box(x, y + (o.motion === 'Wave' ? Math.sin(x * 0.09 + t * 1.4) * 1.2 : 0), w, 0.94, 0.94, 5, c1, { spec: 0.6 }); }
-        G.pop(); G.end();
+        for (const [x, y] of vox) { const w = o.motion === 'Wave' ? Math.sin(x * 0.13 - t * 2) * 1.8 : 0, c1 = P.rgb(x / Math.max(30, wd) * 0.6 + t * 0.03), yy = y + (o.motion === 'Wave' ? Math.sin(x * 0.09 + t * 1.4) * 1.2 : 0); G.box(x, yy, w, 0.94, 0.94, 5, c1, { spec: 0.6 }); if (stage && yy < 7) { const k = 0.34 * clamp(1 - (yy - floor - 4) / 20), bg = P.bgc || (P.bgc = AG.hex(P.bg).map((v) => v / 255)); G.box(x, 2 * floor - yy, w, 0.94, 0.94, 5, c1.map((v, i) => bg[i] + (v - bg[i]) * k * 0.8), { spec: 0 }); } }
+        G.pop(); for (const d of dust) { const y = AG.mod(d[1] + t * d[3], 44) - 16, x = d[0] * fit * S.asp; G.box(x, y, d[2], d[4], d[4], d[4], P.rgb(d[5] + t * 0.03), { rx: t * d[3], ry: t * d[3] * 1.4, spec: 0.4 }); } G.end();
       }, end: () => G.destroy() };
     },
   });

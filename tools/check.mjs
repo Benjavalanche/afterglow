@@ -18,6 +18,8 @@ for (const s of AG.list) {
   if (!s.desc || s.desc.length < 20) e('needs a description'); if (!s.tags || s.tags.length < 2) e('needs two or more tags'); if (!existsSync(join(web, 'thumbs', s.id + '.webp'))) e('has no picture in web/thumbs (see CONTRIBUTING.md)');
   try { const d = AG.defaults(s.id); for (const [k, v] of Object.entries(d)) if (v === undefined || Number.isNaN(v)) e(`option ${k} has no default`); } catch (x) { e(x.message); }
 }
+for (const id of ids) if (!AG.traits[id]) bad.push(`${id}: not measured yet, run node tools/traits.mjs --ids ${id}`); for (const id of Object.keys(AG.traits)) if (!ids.has(id)) bad.push(`traits.js measures ${id}, which is no saver`);
+for (const id of AG.seasonal.keys()) if (!ids.has(id)) bad.push(`plays.js gives ${id} a season, but there is no such saver`);
 for (const f of readdirSync(join(web, 'thumbs'))) if (!ids.has(f.replace('.webp', ''))) bad.push(`thumbs/${f} belongs to no saver`);
 // live data: the page, the Windows program and the bundled samples must agree on which sources exist
 const hosts = new Set(Object.values(AG.feeds).filter((f) => !f.fixed).flatMap((f) => AG.feedUrls(f)).map((u) => new URL(u).hostname)), cs = readFileSync(join(web, '..', 'host', 'Data.cs'), 'utf8').match(/WorldHosts = \{([^}]*)\}/), allowed = new Set(cs ? [...cs[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]) : []);
